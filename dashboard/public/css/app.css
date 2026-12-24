@@ -1,0 +1,70 @@
+:root {
+    color-scheme: light dark;
+    --page: #f3f6f2; --surface: #fff; --text: #191919; --muted: #5d655c; --line: #dfe5dd;
+    --brand: #1d5c36; --brand-text: #fff; --alert: #dc3c3d; --ok: #0aac23;
+    --sensor-0: #f47230; --sensor-1: #257de0; --sensor-2: #00b894;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #101210; --surface: #191919; --text: #efefef; --muted: #a3aaa2; --line: #333833;
+        --sensor-0: #e76624; --sensor-1: #338ced; --sensor-2: #00a888;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+main.wrap { padding-block: 24px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 16px; }
+h2 { font-size: 1.15rem; margin: 0; }
+h3 { font-size: 1rem; margin: 0 0 8px; }
+h3 small { color: var(--muted); font-weight: 400; }
+
+.top { background: var(--brand); }
+.top .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding-block: 12px; }
+.top a, .top .link { color: var(--brand-text); text-decoration: none; }
+.top a:hover, .top .link:hover, .top [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+.brand { font-weight: 700; font-size: 1.15rem; }
+nav { display: flex; gap: 20px; align-items: center; }
+
+.card, .tile, .notice { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.tile { margin: 0; }
+.tile h2 { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.value { font-size: 2.2rem; font-weight: 650; margin: 4px 0; line-height: 1.2; }
+.value small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.status { margin: 0; display: flex; gap: 8px; align-items: center; }
+.icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; background: #6d746c; }
+.icon::before { content: "?"; }
+[data-status=ok] .icon { background: #008a17; }
+[data-status=ok] .icon::before { content: "✓"; }
+[data-status=alert] { border-color: var(--alert); }
+[data-status=alert] .icon { background: var(--alert); }
+[data-status=alert] .icon::before { content: "!"; }
+
+.row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ranges { display: flex; gap: 4px; }
+.plot { position: relative; height: 220px; }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); }
+[hidden] { display: none !important; }
+
+button, input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--muted); border-radius: 6px; padding: 7px 12px; min-height: 40px; }
+button { cursor: pointer; }
+button[aria-pressed=true], .filters button, .login button { background: var(--brand); border-color: var(--brand); color: var(--brand-text); }
+.link { background: none; border: 0; padding: 0; text-decoration: underline; min-height: 0; }
+:focus-visible { outline: 3px solid var(--sensor-1); outline-offset: 2px; }
+.top :focus-visible { outline-color: #fff; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.filters label, .login label { display: grid; gap: 4px; font-size: .9rem; }
+.login { max-width: 380px; margin: 24px auto; display: grid; gap: 14px; }
+.login h1, .login p { margin: 0; }
+.error { color: var(--alert); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; }
+.pages { justify-content: flex-end; }
+.pages a { color: inherit; }
+.sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

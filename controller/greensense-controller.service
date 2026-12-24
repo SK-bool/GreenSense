@@ -1,0 +1,14 @@
+[Unit]
+Description=GreenSense controller
+After=network-online.target mosquitto.service mariadb.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/greensense.env
+ExecStart=/usr/local/bin/greensense-controller
+Restart=always
+RestartSec=5
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+.env
+build/
+.tools/
+*.uf2
+*.o
+controller/greensense-controller
+controller/test_regulator
+.DS_Store
+.vscode/
+.idea/

@@ -23,6 +23,7 @@ flowchart LR
 |---|---|---|
 | [`firmware`](firmware) | Sensoren en relais op de Pico | C, Pico SDK, lwIP |
 | [`controller`](controller) | Regeling en opslag op de Raspberry Pi | C, Mosquitto, MariaDB |
+| [`raspberry-pi`](raspberry-pi) | Wifi-access point en MQTT-broker voor de Pico | Bash, NetworkManager, Mosquitto |
 | [`dashboard`](dashboard) | Live waarden, grafieken en historie | PHP, Laravel, Chart.js |
 | [`app`](app) | Metingen, grafieken en melding bij droogte | TypeScript, React Native, Expo |
 
@@ -83,19 +84,44 @@ cmake -B build -DWIFI_SSID=netwerk -DWIFI_PASSWORD=wachtwoord
 cmake --build build
 ```
 
+**macOS** (gebruik de Arm-toolchain uit de cask; de Homebrew-formule `arm-none-eabi-gcc` mist de C-bibliotheek):
+
+```bash
+brew install cmake
+brew install --cask gcc-arm-embedded
+cd firmware
+cmake -B build -DWIFI_SSID=netwerk -DWIFI_PASSWORD=wachtwoord
+cmake --build build
+```
+
+Op Linux en macOS is het resultaat `firmware/build/greensense_pico2_w.uf2`.
+
 Houd BOOTSEL ingedrukt terwijl je de Pico aansluit en kopieer het `.uf2`-bestand naar de schijf die verschijnt.
 
 Laat het wachtwoord weg bij een open netwerk. Een andere broker dan `192.168.4.1` kies je met `-MqttBroker` (Windows) of `-DMQTT_BROKER=` (CMake). Het wifi-wachtwoord staat leesbaar in het `.uf2`-bestand, dus deel dat bestand niet.
 
 ## Installeren op de Raspberry Pi
 
-1. Maak in MariaDB de database en een gebruiker. Kies een eigen wachtwoord:
+1. Maak van de Pi het access point voor de Pico, met dezelfde netwerknaam en hetzelfde wachtwoord als in de firmware. De Pi krijgt `192.168.4.1`:
    ```bash
-   sudo apt install mosquitto mariadb-server
+   raspberry-pi/access-point.sh setup netwerk wachtwoord
+   ```
+   Het script zet het netwerk op 2,4 GHz en alleen WPA2-AES. Met WPA1/TKIP erbij krijgt de Pico geen verbinding (`Wifi mislukt: -2`).
+2. Installeer Mosquitto en laat hem ook op het access point luisteren:
+   ```bash
+   sudo apt install mosquitto
+   sudo cp raspberry-pi/mosquitto/greensense.conf /etc/mosquitto/conf.d/
+   sudo install -D -m 644 raspberry-pi/mosquitto/service-override.conf /etc/systemd/system/mosquitto.service.d/greensense.conf
+   sudo systemctl daemon-reload && sudo systemctl restart mosquitto
+   ```
+   Op het access point mag iedereen zonder wachtwoord berichten sturen (`allow_anonymous true`). Houd het wifi-wachtwoord dus geheim.
+3. Maak in MariaDB de database en een gebruiker. Kies een eigen wachtwoord:
+   ```bash
+   sudo apt install mariadb-server
    sudo mariadb -e "CREATE DATABASE GreenSense; CREATE USER greensense@localhost IDENTIFIED BY 'wachtwoord'; GRANT ALL ON GreenSense.* TO greensense@localhost;"
    ```
-2. Zet het [dashboard](dashboard) op de Pi, met `GREENSENSE_DEMO=false` en de databasegegevens in `.env`. `php artisan migrate` maakt de tabellen. Start het met `php artisan serve --host=0.0.0.0`.
-3. Bouw en installeer de controller:
+4. Zet het [dashboard](dashboard) op de Pi, met `GREENSENSE_DEMO=false` en de databasegegevens in `.env`. `php artisan migrate` maakt de tabellen. Start het met `php artisan serve --host=0.0.0.0`.
+5. Bouw en installeer de controller:
    ```bash
    cd controller
    make deps            # installeert compiler en libraries
@@ -105,8 +131,6 @@ Laat het wachtwoord weg bij een open netwerk. Een andere broker dan `192.168.4.1
    sudo systemctl enable --now greensense-controller
    ```
    De log bekijk je met `journalctl -fu greensense-controller`.
-
-Mosquitto accepteert standaard alleen lokale verbindingen. Voeg voor de Pico een `listener 1883 192.168.4.1` toe en regel de toegang met `allow_anonymous true` op een afgeschermd netwerk.
 
 ## Tests
 
